@@ -292,6 +292,18 @@ test('the AX5 first-block demo reveals lazy Form rows before using them', () => 
   }
 });
 
+test('the AX5 paywall check finds the expanded billing details by label, not by an identifier the DisclosureGroup replaces', () => {
+  const paywall = read('../App/Paywall.swift');
+  const group = section(paywall, 'DisclosureGroup("請求と解約の詳細")', '.accessibilityIdentifier("paywall-billing")');
+  assert.ok(group.includes('Text(billingDetails)'));
+  assert.doesNotMatch(group, /accessibilityIdentifier/, 'a child identifier inside the group is replaced by the group identifier');
+  const screenshotTests = read('../ScreenshotTests/ScreenshotTests.swift');
+  assert.doesNotMatch(screenshotTests, /paywall-billing-details/);
+  const details = section(screenshotTests, 'let details =', 'revealBelowBar(details');
+  assert.match(details, /app\.staticTexts\.containing\(NSPredicate\(format: "label CONTAINS %@", "24時間前まで"\)\)\.firstMatch/);
+  assert.ok(paywall.includes('期間終了の24時間前までに解約しない限り'), 'the label fragment must be in the billing text');
+});
+
 test('the application target packages the selected 1024px AppIcon in three appearances', () => {
   const appTarget = section(read('../project.yml'), '  ScreenPause:', '  PauseMonitor:');
   assert.match(appTarget, /^      - path: App$/m);

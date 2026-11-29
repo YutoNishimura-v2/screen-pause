@@ -396,7 +396,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertEqual(purchase.label, "購入する")
         revealBelowBar(billing, bar: bar, in: app)
         billing.tap()
-        let details = app.staticTexts["paywall-billing-details"]
+        // The expanded text is exposed under the DisclosureGroup's "paywall-billing" identifier, so match its label.
+        let details = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "24時間前まで")).firstMatch
         revealBelowBar(details, bar: bar, in: app, target: .beginning)
         XCTAssertTrue(details.label.contains("24時間前まで"))
         XCTAssertTrue(details.label.contains("Apple Account"))

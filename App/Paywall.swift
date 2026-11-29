@@ -128,7 +128,6 @@ struct Paywall: View {
                             Text(billingDetails)
                                 .font(.subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityIdentifier("paywall-billing-details")
                         }
                         .accessibilityIdentifier("paywall-billing")
                     }
