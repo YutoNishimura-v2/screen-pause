@@ -456,9 +456,10 @@ final class ScreenshotTests: XCTestCase {
             XCTFail("Paywall form has no viewport below the navigation bar")
             return
         }
-        let limit = min(240, viewport.height * 0.4)
+        // Far rows are not in the accessibility tree yet, so travel in long strides; a located row gets an exact distance.
+        let limit = min(360, viewport.height * 0.5)
         for _ in 0..<30 {
-            var distance: CGFloat = scrollingUp ? -240 : 240
+            var distance: CGFloat = scrollingUp ? -limit : limit
             if row.exists {
                 let frame = row.frame
                 if !frame.isEmpty {
@@ -478,7 +479,8 @@ final class ScreenshotTests: XCTestCase {
 
     /// Scrolls the paywall form by roughly `distance` points; positive moves content up.
     @MainActor private func dragPaywall(in form: XCUIElement, distance: CGFloat) {
-        let start = form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        // Start on the side the content travels from so a long stride stays inside the form.
+        let start = form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: distance > 0 ? 0.8 : 0.2))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)),
                     withVelocity: .slow, thenHoldForDuration: 0.25)
     }

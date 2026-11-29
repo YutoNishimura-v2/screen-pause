@@ -124,6 +124,14 @@ test('screenshots.yml tees every run step to tmp/ci-logs/ with pipefail and publ
   assert.doesNotMatch(workflowText + '\n' + pushScript, /echo\s+["']?\$GH_TOKEN/);
 });
 
+test('screenshot job bound leaves room for the UI tests: the 15-minute bound cancelled runs 46227290093, 46134178479, 46131872441', () => {
+  const minutes = Number(read('.github/workflows/screenshots.yml').match(/^    timeout-minutes:\s*(\d+)\s*$/m)?.[1]);
+  assert.ok(minutes >= 30, `timeout-minutes must be at least 30, got ${minutes}`);
+  const swift = read('ScreenshotTests/ScreenshotTests.swift');
+  assert.match(swift, /let limit = min\(360, viewport\.height \* 0\.5\)/);
+  assert.match(swift, /dy: distance > 0 \? 0\.8 : 0\.2/);
+});
+
 test('paywall reload clears stale purchase feedback even when StoreKit falls back', () => {
   const paywall = read('App/Paywall.swift');
   const load = paywall.split('private func load() async {')[1].split('private func buy(')[0];
