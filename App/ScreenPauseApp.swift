@@ -71,8 +71,8 @@ private struct StoreKitTestView: View {
 
 @MainActor
 private struct SetupView: View {
-    var demo = false
-    var demoConfirmationDelay: TimeInterval = 0
+    let demo: Bool
+    let demoConfirmationDelay: TimeInterval
     private enum Step {
         case permission, schedule, home
     }
@@ -94,7 +94,13 @@ private struct SetupView: View {
     @State private var pickerSelection = FamilyActivitySelection()
     @State private var pickerSaveError: String?
     @State private var firstRunSchedule: WeeklySchedule?
-    @State private var demoSelection: Set<String> = []
+    @State private var demoSelection: Set<String>
+
+    init(demo: Bool = false, demoConfirmationDelay: TimeInterval = 0) {
+        self.demo = demo
+        self.demoConfirmationDelay = demoConfirmationDelay
+        _demoSelection = State(initialValue: demo ? [DemoApp.all[0].id] : [])
+    }
     @State private var weekdays = Set(1...7)
     @State private var start = 0
     @State private var end = 0

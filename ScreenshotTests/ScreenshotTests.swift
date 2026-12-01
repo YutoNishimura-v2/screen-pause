@@ -192,6 +192,7 @@ final class ScreenshotTests: XCTestCase {
                 } else {
                     let selected = element("setup-selection-count", in: app)
                     reveal(selected, in: app)
+                    waitFor(selected, predicate: "label == %@", "選択済み 1件")
                     XCTAssertEqual(selected.label, "選択済み 1件")
                 }
             }
@@ -379,6 +380,7 @@ final class ScreenshotTests: XCTestCase {
         revealBelowBar(yearly, bar: bar, in: app)
         XCTAssertTrue(yearly.label.contains("¥4,800／年"))
         XCTAssertTrue(yearly.label.contains("14日間無料"))
+        waitFor(yearly, predicate: "value == %@", "選択中")
         XCTAssertEqual(yearly.value as? String, "選択中")
         revealBelowBar(demoNotice, bar: bar, in: app)
         XCTAssertTrue(demoNotice.label.contains("デモ表示"))
@@ -389,6 +391,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(purchase.isEnabled)
         revealBelowBar(monthly, bar: bar, in: app, scrollingUp: true)
         monthly.tap()
+        waitFor(monthly, predicate: "value == %@", "選択中")
         XCTAssertEqual(monthly.value as? String, "選択中")
         revealBelowBar(terms, bar: bar, in: app)
         XCTAssertEqual(terms.label, "¥600／月で自動更新")
@@ -494,14 +497,21 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.frame.contains(row.frame))
         XCTAssertTrue(count.isHittable)
         XCTAssertLessThanOrEqual(row.frame.maxY, count.frame.minY)
+        waitFor(row, predicate: "value == %@", "選択済み")
         XCTAssertEqual(row.value as? String, "選択済み")
+        waitFor(count, predicate: "label == %@", "選択済み 1件")
         XCTAssertEqual(count.label, "選択済み 1件")
         XCTAssertTrue(start.isEnabled)
         row.tap()
+        waitFor(row, predicate: "value == %@", "未選択")
         XCTAssertEqual(row.value as? String, "未選択")
+        waitFor(count, predicate: "label == %@", "選択済み 0件")
         XCTAssertEqual(count.label, "選択済み 0件")
         XCTAssertFalse(start.isEnabled)
         row.tap()
+        waitFor(row, predicate: "value == %@", "選択済み")
+        XCTAssertEqual(row.value as? String, "選択済み")
+        waitFor(count, predicate: "label == %@", "選択済み 1件")
         XCTAssertEqual(count.label, "選択済み 1件")
         XCTAssertTrue(start.isEnabled)
         let terms = element("setup-first-run-terms", in: app)
@@ -524,6 +534,19 @@ final class ScreenshotTests: XCTestCase {
 
     @MainActor private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    @MainActor private func waitFor(
+        _ element: XCUIElement,
+        predicate format: String,
+        _ argument: String,
+        timeout: TimeInterval = 8
+    ) {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: format, argument),
+            object: element
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: timeout), .completed)
     }
 
     @MainActor private func reveal(_ element: XCUIElement, in scrollArea: XCUIElement, scrollingUp: Bool = false) {

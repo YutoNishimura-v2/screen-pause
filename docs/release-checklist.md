@@ -14,7 +14,7 @@
 
 | # | 項目 | 担当 | 予定日 | 根拠・前提条件 |
 | --- | --- | --- | --- | --- |
-| 1 | [ ] **CI 撮影の成功と最新 390px 画面の公開確認** | [作業者・所有者] | 未確定 | `.github/workflows/screenshots.yml` 修正の `main` 反映後に自動実行（実行自体は 10〜15 分程度）。反映日時はランナーの landing タイミングに依存 |
+| 1 | [ ] **CI 撮影の成功と最新 390px 画面の公開確認** | [作業者・所有者] | 未確定 | run `46627325549` (`25a802a`) でコールドスタート時の `testDarkScreens` が `ScreenshotTests.swift:497` にて `setup-demo-app-video` の値を非同期反映前に読み `"未選択"` で失敗。`SetupView.init` で初回描画前に `demoSelection` を初期化し、`ScreenshotTests` の非同期デモ状態読み取りを predicate 待機に修正後の `main` 反映待ち |
 | 2 | [ ] **開発者アカウント・有料契約・税務・銀行設定** | [所有者のみ] | 未確定 | Apple Developer Program 登録、Account Holder による有料アプリ契約・税務・銀行口座設定の着手日に依存（審査に数日見込む） |
 | 3 | [ ] **識別子登録と Family Controls 配布承認の取得** | [所有者のみ] | 未確定 | #2 完了後に Account Holder が申請対象 5 ID ごとに配布承認を申請する必要があり、Apple 側の承認日数が外部要因のため未確定 |
 | 4 | [ ] **GitHub 公開と規約・サポート URL の公開確認** | [所有者のみ] | 未確定 | 過去コミットの検索語誤判定による公開保留の解消判断と、公開ブランチでの GitHub Pages（`/docs`）設定・サポート URL 確定日に依存 |
