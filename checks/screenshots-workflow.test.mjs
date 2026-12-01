@@ -125,8 +125,11 @@ test('screenshots.yml tees every run step to tmp/ci-logs/ with pipefail and publ
 });
 
 test('screenshot job bound leaves room for the UI tests: the 15-minute bound cancelled runs 46227290093, 46134178479, 46131872441', () => {
-  const minutes = Number(read('.github/workflows/screenshots.yml').match(/^    timeout-minutes:\s*(\d+)\s*$/m)?.[1]);
+  const workflow = read('.github/workflows/screenshots.yml');
+  const minutes = Number(workflow.match(/^    timeout-minutes:\s*(\d+)\s*$/m)?.[1]);
   assert.ok(minutes >= 30, `timeout-minutes must be at least 30, got ${minutes}`);
+  const allowance = Number(workflow.match(/-maximum-test-execution-time-allowance\s+(\d+)\b/)?.[1]);
+  assert.ok(allowance >= 240, `per-test execution time allowance must be at least 240s for cold-start UI captures, got ${allowance}`);
   const swift = read('ScreenshotTests/ScreenshotTests.swift');
   assert.match(swift, /let limit = min\(360, viewport\.height \* 0\.5\)/);
   assert.match(swift, /dy: distance > 0 \? 0\.8 : 0\.2/);
@@ -295,4 +298,9 @@ test('build-failure-index.py writes failure index.md, error lines, 150-line tail
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('.gitignore ignores the local Python directory so Windows interpreters are never committed', () => {
+  const gitignore = read('.gitignore');
+  assert.ok(gitignore.split('\n').includes('/Python/'), '.gitignore must contain /Python/');
 });
